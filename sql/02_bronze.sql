@@ -1,0 +1,166 @@
+-- STEP 1: Set Bronze deployment context.
+
+USE WAREHOUSE MEDICAID_LEARN_WH;
+USE DATABASE MEDICAID_LAB;
+USE SCHEMA BRONZE;
+
+
+-- STEP 2: Create Claims raw landing table.
+
+CREATE TABLE IF NOT EXISTS MEDICAID_LAB.BRONZE.CLAIMS_RAW
+(
+    CLAIM_ID            VARCHAR,
+    MEMBER_ID           VARCHAR,
+    PROVIDER_ID         VARCHAR,
+    CLAIM_TYPE          VARCHAR,
+    SERVICE_FROM_DATE   VARCHAR,
+    SERVICE_TO_DATE     VARCHAR,
+    DIAGNOSIS_CODE      VARCHAR,
+    PROCEDURE_CODE      VARCHAR,
+    BILLED_AMOUNT       VARCHAR,
+    ALLOWED_AMOUNT      VARCHAR,
+    PAID_AMOUNT         VARCHAR,
+    CLAIM_STATUS        VARCHAR,
+    LAST_UPDATED_TS     VARCHAR,
+
+    SOURCE_FILE         VARCHAR,
+    BATCH_ID            VARCHAR,
+    LOAD_TS             TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+
+-- STEP 3: Create Provider raw landing table.
+
+CREATE TABLE IF NOT EXISTS MEDICAID_LAB.BRONZE.PROVIDER_RAW
+(
+    PROVIDER_ID         VARCHAR,
+    NPI                 VARCHAR,
+    PROVIDER_NAME       VARCHAR,
+    SPECIALTY_CODE      VARCHAR,
+    PROVIDER_TYPE       VARCHAR,
+    ADDRESS_LINE_1      VARCHAR,
+    CITY                VARCHAR,
+    STATE_CODE          VARCHAR,
+    ZIP_CODE            VARCHAR,
+    ACTIVE_FLAG         VARCHAR,
+    LAST_UPDATED_TS     VARCHAR,
+
+    SOURCE_FILE         VARCHAR,
+    BATCH_ID            VARCHAR,
+    LOAD_TS             TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+
+-- STEP 4: Create Member raw landing table.
+
+CREATE TABLE IF NOT EXISTS MEDICAID_LAB.BRONZE.MEMBER_RAW
+(
+    MEMBER_ID           VARCHAR,
+    FIRST_NAME          VARCHAR,
+    LAST_NAME           VARCHAR,
+    DATE_OF_BIRTH       VARCHAR,
+    GENDER              VARCHAR,
+    COUNTY_CODE         VARCHAR,
+    STATE_CODE          VARCHAR,
+    LAST_UPDATED_TS     VARCHAR,
+
+    SOURCE_FILE         VARCHAR,
+    BATCH_ID            VARCHAR,
+    LOAD_TS             TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+
+-- STEP 5: Create Eligibility raw landing table.
+
+CREATE TABLE IF NOT EXISTS MEDICAID_LAB.BRONZE.ELIGIBILITY_RAW
+(
+    ELIGIBILITY_ID      VARCHAR,
+    MEMBER_ID           VARCHAR,
+    PROGRAM_CODE        VARCHAR,
+    ELIGIBILITY_STATUS  VARCHAR,
+    EFFECTIVE_DATE      VARCHAR,
+    END_DATE            VARCHAR,
+    LAST_UPDATED_TS     VARCHAR,
+
+    SOURCE_FILE         VARCHAR,
+    BATCH_ID            VARCHAR,
+    LOAD_TS             TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- STEP 6: Create Provider-specific S3 stage.
+
+CREATE STAGE IF NOT EXISTS MEDICAID_LAB.CONTROL.PROVIDER_S3_STAGE
+    URL = 's3://medicaid-snowflake-lab-manoj-2026/providers/'
+    STORAGE_INTEGRATION = MEDICAID_S3_INT
+    FILE_FORMAT = MEDICAID_LAB.CONTROL.MEDICAID_CSV_FF;
+
+
+-- STEP 7: Create Claims Snowpipe for automated S3 ingestion.
+
+CREATE PIPE IF NOT EXISTS MEDICAID_LAB.CONTROL.CLAIMS_PIPE
+    AUTO_INGEST = TRUE
+AS
+COPY INTO MEDICAID_LAB.BRONZE.CLAIMS_RAW
+(
+    CLAIM_ID,
+    MEMBER_ID,
+    PROVIDER_ID,
+    CLAIM_TYPE,
+    SERVICE_FROM_DATE,
+    SERVICE_TO_DATE,
+    DIAGNOSIS_CODE,
+    PROCEDURE_CODE,
+    BILLED_AMOUNT,
+    ALLOWED_AMOUNT,
+    PAID_AMOUNT,
+    CLAIM_STATUS,
+    LAST_UPDATED_TS,
+    SOURCE_FILE,
+    BATCH_ID,
+    LOAD_TS
+)
+FROM
+(
+    SELECT
+        t.$1,
+        t.$2,
+        t.$3,
+        t.$4,
+        t.$5,
+        t.$6,
+        t.$7,
+        t.$8,
+        t.$9,
+        t.$10,
+        t.$11,
+        t.$12,
+        t.$13,
+        METADATA$FILENAME,
+        'SNOWPIPE_AUTO',
+        METADATA$START_SCAN_TIME
+    FROM
+        @MEDICAID_LAB.CONTROL.MEDICAID_S3_STAGE/claims/
+        (FILE_FORMAT => 'MEDICAID_LAB.CONTROL.MEDICAID_CSV_FF') t
+);
+
+
+
+
+
+
+-- VERIFY 1: Confirm all Bronze landing tables were created.
+
+SHOW TABLES IN SCHEMA MEDICAID_LAB.BRONZE;
+
+
+-- VERIFY 2: Confirm the Provider-specific S3 stage exists.
+
+SHOW STAGES LIKE 'PROVIDER_S3_STAGE'
+IN SCHEMA MEDICAID_LAB.CONTROL;
+
+
+-- VERIFY 3: Confirm the Claims Snowpipe exists.
+
+SHOW PIPES LIKE 'CLAIMS_PIPE'
+IN SCHEMA MEDICAID_LAB.CONTROL;
+
