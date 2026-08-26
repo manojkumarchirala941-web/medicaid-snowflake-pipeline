@@ -1,8 +1,11 @@
--- CI/CD validation: application-layer checks only.
+-- Validate the application-layer Snowflake objects deployed through GitHub CI/CD.
+
 -- This file intentionally does not require ACCOUNTADMIN.
 
 USE ROLE MEDICAID_DEPLOY_ROLE;
+
 USE WAREHOUSE MEDICAID_LEARN_WH;
+
 USE DATABASE MEDICAID_LAB;
 
 
@@ -57,7 +60,8 @@ SELECT COUNT(*) AS CLAIMS_PROVIDER_SUMMARY_COUNT
 FROM MEDICAID_LAB.GOLD.CLAIMS_PROVIDER_SUMMARY_VW;
 
 
--- Verify the Cortex Semantic View exists after deployment.
+-- VERIFY 8: Confirm the Cortex Semantic View exists after deployment.
+
 SELECT
     CATALOG,
     SCHEMA,
@@ -66,3 +70,46 @@ SELECT
 FROM MEDICAID_LAB.INFORMATION_SCHEMA.SEMANTIC_VIEWS
 WHERE SCHEMA = 'GOLD'
   AND NAME = 'CLAIMS_ANALYTICS_SV';
+
+
+-- VERIFY 9: Fail CI/CD if the Medicaid Cortex Search service is missing or has an indexing error.
+
+EXECUTE IMMEDIATE $$
+DECLARE
+    SERVICE_MISSING EXCEPTION (
+        -20001,
+        'MEDICAID_POLICY_SEARCH was not created.'
+    );
+
+    INDEXING_FAILED EXCEPTION (
+        -20002,
+        'MEDICAID_POLICY_SEARCH has an indexing error.'
+    );
+
+    SERVICE_COUNT INTEGER;
+    INDEX_ERROR VARCHAR;
+
+BEGIN
+
+    SELECT
+        COUNT(*),
+        MAX(INDEXING_ERROR)
+    INTO
+        :SERVICE_COUNT,
+        :INDEX_ERROR
+    FROM MEDICAID_LAB.INFORMATION_SCHEMA.CORTEX_SEARCH_SERVICES
+    WHERE SERVICE_SCHEMA = 'GOLD'
+      AND SERVICE_NAME = 'MEDICAID_POLICY_SEARCH';
+
+    IF (SERVICE_COUNT = 0) THEN
+        RAISE SERVICE_MISSING;
+    END IF;
+
+    IF (INDEX_ERROR IS NOT NULL) THEN
+        RAISE INDEXING_FAILED;
+    END IF;
+
+    RETURN 'MEDICAID_POLICY_SEARCH validation passed.';
+
+END;
+$$;
