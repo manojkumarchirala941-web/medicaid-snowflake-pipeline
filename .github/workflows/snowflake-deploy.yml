@@ -46,6 +46,7 @@ jobs:
           snow sql -f sql/06_tasks.sql -x
           snow sql -f sql/07_gold.sql -x
           snow sql -f sql/09_cortex_semantic.sql -x
+          snow sql -f sql/10_cortex_search.sql -x
 
       - name: Run deployment validation
         env:
