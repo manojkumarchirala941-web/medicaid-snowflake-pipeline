@@ -1,5 +1,11 @@
 -- Deploy the synthetic Medicaid policy knowledge base and Cortex Search service without unnecessarily recreating existing objects.
 
+-- Set the deployment session context required for Cortex Search DML and object creation.
+
+USE ROLE MEDICAID_DEPLOY_ROLE;
+USE WAREHOUSE MEDICAID_LEARN_WH;
+USE DATABASE MEDICAID_LAB;
+
 CREATE TABLE IF NOT EXISTS MEDICAID_LAB.GOLD.MEDICAID_POLICY_CHUNKS (
     CHUNK_ID       VARCHAR NOT NULL,
     DOCUMENT_NAME  VARCHAR,
