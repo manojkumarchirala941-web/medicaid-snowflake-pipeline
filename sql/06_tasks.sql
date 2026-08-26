@@ -37,9 +37,9 @@ APPEND_ONLY = TRUE;
 
 -- STEP 5B: Suspend the existing Provider task graph before replacing task definitions.
 
-ALTER TASK IF EXISTS MEDICAID_LAB.CONTROL.PROVIDER_PROCESS_TASK SUSPEND;
-
 ALTER TASK IF EXISTS MEDICAID_LAB.CONTROL.PROVIDER_STREAM_TO_WORK_TASK SUSPEND;
+
+ALTER TASK IF EXISTS MEDICAID_LAB.CONTROL.PROVIDER_PROCESS_TASK SUSPEND;
 
 
 -- STEP 6: Create the root task that moves new Provider Stream rows into the work table.
