@@ -51,4 +51,4 @@ jobs:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: MEDICAID_GITHUB_CICD
         run: |
-          snow sql -f tests/deployment_validation.sql -x
+          snow sql -f tests/cicd_deployment_validation.sql -x
