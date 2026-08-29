@@ -1,0 +1,15 @@
+MEDICAID PROVIDER ENROLLMENT RECORD
+
+Provider Name: Riverbend Specialty Clinic
+Provider ID: PRV-2026-20991
+Provider Type: Clinic
+Specialty: Cardiology
+Enrollment Status: Active
+Effective Date: August 15, 2026
+State: Ohio
+
+Contact Name: Daniel Brooks
+Contact Phone: 614-555-0199
+Contact Email: enrollment2@example.org
+
+The provider enrollment record is incomplete because the NPI was not provided.

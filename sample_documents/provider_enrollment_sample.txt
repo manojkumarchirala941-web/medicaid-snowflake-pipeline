@@ -1,0 +1,16 @@
+MEDICAID PROVIDER ENROLLMENT RECORD
+
+Provider Name: Lakeside Family Health Center
+Provider ID: PRV-2026-10452
+NPI: 1982765431
+Provider Type: Clinic
+Specialty: Primary Care
+Enrollment Status: Active
+Effective Date: August 1, 2026
+State: Ohio
+
+Contact Name: Sarah Mitchell
+Contact Phone: 614-555-0184
+Contact Email: enrollment@example.org
+
+The provider has completed the required enrollment information and is approved to participate in the Medicaid program beginning on the effective date shown above.
