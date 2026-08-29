@@ -66,6 +66,8 @@ jobs:
           snow sql -f sql/10_cortex_search.sql -x
           snow sql -f sql/11_ai_document_extraction.sql -x
           snow sql -f sql/12_ai_document_parsing.sql -x
+          snow sql -f sql/13_ai_classification.sql -x
+          
 
       - name: Run deployment validation
         env:
