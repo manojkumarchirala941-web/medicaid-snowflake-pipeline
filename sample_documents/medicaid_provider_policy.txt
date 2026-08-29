@@ -1,0 +1,59 @@
+# MEDICAID PROVIDER OPERATIONS POLICY
+
+## 1. Provider Enrollment
+
+Providers must complete Medicaid enrollment before submitting claims for reimbursement.
+
+Required enrollment information includes the provider name, National Provider Identifier (NPI), provider type, specialty, ownership information, contact information, and applicable credentialing documentation.
+
+Providers must keep enrollment information current. Changes to ownership, address, contact information, licensing, or credentials should be reported according to program requirements.
+
+
+## 2. Member Eligibility
+
+Providers should verify a member's Medicaid eligibility for the date of service before providing non-emergency services and before submitting claims.
+
+Eligibility verification should include the member identifier, coverage status, program eligibility, and applicable benefit information.
+
+Verification of eligibility does not automatically guarantee payment. Claims remain subject to coverage, coding, authorization, and other program requirements.
+
+
+## 3. Claims Submission
+
+Claims must contain accurate member, provider, diagnosis, procedure, service-date, and billing information.
+
+Incomplete claims or claims containing invalid information may be rejected before adjudication.
+
+Providers are responsible for reviewing rejected claims, correcting identified errors, and resubmitting the claim when appropriate.
+
+
+## 4. Prior Authorization
+
+Certain Medicaid services require prior authorization before the service is provided.
+
+Prior authorization requirements depend on the service, member program, medical necessity criteria, and applicable Medicaid policy.
+
+Authorization does not guarantee payment if other claim requirements are not satisfied.
+
+
+## 5. Claims Appeals
+
+Providers may submit an appeal when a Medicaid claim is denied.
+
+The appeal should contain the claim information, the reason the provider disagrees with the denial, and supporting documentation required for review.
+
+Appeals are evaluated according to applicable Medicaid program rules and administrative procedures.
+
+
+## 6. Program Integrity
+
+Medicaid claims may be reviewed for duplicate billing, unusual utilization patterns, incorrect coding, unsupported services, or other potential program-integrity concerns.
+
+Providers must maintain records supporting billed services and cooperate with authorized audits and reviews.
+
+
+## 7. Provider Record Maintenance
+
+Enrolled providers are responsible for keeping demographic, ownership, contact, licensing, credential, and enrollment information current.
+
+Outdated provider information may cause processing delays, correspondence problems, or other administrative issues.

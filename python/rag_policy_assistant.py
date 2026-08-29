@@ -1,4 +1,4 @@
-# Retrieve Medicaid policy context with Cortex Search and generate a grounded answer with AI_COMPLETE.
+# Retrieve Medicaid policy context with Cortex Search and generate a grounded, source-aware answer with AI_COMPLETE.
 
 import json
 from typing import Optional
@@ -61,12 +61,78 @@ def build_context(search_results):
     for rank, result in enumerate(search_results, start=1):
         context_parts.append(
             f"Source {rank}\n"
-            f"Document: {result['DOCUMENT_NAME']}\n"
-            f"Topic: {result['TOPIC']}\n"
-            f"Policy: {result['POLICY_TEXT']}"
+            f"Chunk ID: {result.get('CHUNK_ID', '')}\n"
+            f"Document: {result.get('DOCUMENT_NAME', '')}\n"
+            f"Topic: {result.get('TOPIC', '')}\n"
+            f"Policy Text:\n{result.get('POLICY_TEXT', '')}"
         )
 
     return "\n\n".join(context_parts)
+
+
+def build_prompt(question: str, context: str):
+    return f"""
+You are a Medicaid policy assistant.
+
+Answer the user's question using only the policy context provided below.
+
+POLICY CONTEXT:
+{context}
+
+USER QUESTION:
+{question}
+
+INSTRUCTIONS:
+- Use only information contained in the provided policy context.
+- Do not use outside knowledge.
+- Do not invent policy rules, dates, limits, requirements, or exceptions.
+- If the context directly states the answer, answer it.
+- If the context clearly supports the answer even though the wording of the question is different, answer it.
+- Paraphrasing the policy text is allowed.
+- For a yes-or-no question, begin with "Yes" or "No" when the context supports a clear answer.
+- Use only the source or sources that actually support the answer.
+- Cite supporting context using labels such as [Source 1].
+- Keep the answer concise and clear.
+- Do not refuse to answer merely because the question uses different wording from the policy.
+- If the provided context truly does not contain enough information to answer the question, respond exactly with:
+The information is not available in the provided policy context.
+
+ANSWER:
+"""
+
+
+def generate_answer(
+    session: Session,
+    prompt: str,
+):
+    answer = (
+        session
+        .range(1)
+        .select(
+            ai_complete(
+                MODEL,
+                prompt,
+            ).alias("ANSWER")
+        )
+        .collect()[0]["ANSWER"]
+    )
+
+    if answer is None:
+        return "The information is not available in the provided policy context."
+
+    answer = str(answer).strip()
+
+    if (
+        len(answer) >= 2
+        and answer.startswith('"')
+        and answer.endswith('"')
+    ):
+        try:
+            answer = json.loads(answer)
+        except json.JSONDecodeError:
+            pass
+
+    return str(answer).strip()
 
 
 def answer_policy_question(
@@ -81,38 +147,22 @@ def answer_policy_question(
         topic=topic,
     )
 
-    context = build_context(search_results)
-
-    if not context:
+    if not search_results:
         return {
             "answer": "No relevant policy context was found.",
             "sources": [],
         }
 
-    prompt = f"""
-Answer the question using only the Medicaid policy context below.
+    context = build_context(search_results)
 
-Policy context:
-{context}
+    prompt = build_prompt(
+        question=question,
+        context=context,
+    )
 
-Question:
-{question}
-
-Do not guess or use outside knowledge.
-If the answer is not present in the context, say:
-The information is not available in the provided policy context.
-"""
-
-    answer = (
-        session
-        .range(1)
-        .select(
-            ai_complete(
-                MODEL,
-                prompt,
-            ).alias("ANSWER")
-        )
-        .collect()[0]["ANSWER"]
+    answer = generate_answer(
+        session=session,
+        prompt=prompt,
     )
 
     return {
