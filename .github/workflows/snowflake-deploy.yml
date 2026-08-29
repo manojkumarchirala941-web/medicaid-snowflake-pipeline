@@ -68,7 +68,6 @@ jobs:
           snow sql -f sql/12_ai_document_parsing.sql -x
           snow sql -f sql/13_ai_classification.sql -x
           
-
       - name: Run deployment validation
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
