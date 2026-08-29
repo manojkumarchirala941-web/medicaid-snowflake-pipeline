@@ -1,3 +1,5 @@
+# Deploy Snowflake objects and validate the Python RAG application through GitHub Actions.
+
 name: Snowflake CI/CD Deployment
 
 on:
@@ -20,6 +22,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install snowflake snowflake-snowpark-python
+
+      - name: Validate Python RAG files
+        run: |
+          python -m py_compile python/rag_policy_assistant.py python/run_rag_policy_assistant.py
+          PYTHONPATH=python python -c "import rag_policy_assistant; import run_rag_policy_assistant; print('Python RAG validation passed')"
 
       - name: Install Snowflake CLI and configure OIDC
         uses: snowflakedb/snowflake-actions@v3
