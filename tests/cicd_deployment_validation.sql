@@ -171,3 +171,43 @@ BEGIN
 
 END;
 $$;
+
+
+
+-- VERIFY 11: Fail CI/CD if required AI document-parsing and chunking tables are missing.
+
+EXECUTE IMMEDIATE $$
+DECLARE
+    OBJECT_MISSING EXCEPTION (
+        -20011,
+        'One or more AI document-parsing objects are missing.'
+    );
+
+    PARSED_TABLE_COUNT INTEGER;
+    CHUNK_TABLE_COUNT INTEGER;
+
+BEGIN
+
+    SELECT COUNT(*)
+    INTO :PARSED_TABLE_COUNT
+    FROM MEDICAID_LAB.INFORMATION_SCHEMA.TABLES
+    WHERE TABLE_SCHEMA = 'CONTROL'
+      AND TABLE_NAME = 'PARSED_POLICY_DOCUMENTS';
+
+    SELECT COUNT(*)
+    INTO :CHUNK_TABLE_COUNT
+    FROM MEDICAID_LAB.INFORMATION_SCHEMA.TABLES
+    WHERE TABLE_SCHEMA = 'GOLD'
+      AND TABLE_NAME = 'POLICY_DOCUMENT_CHUNKS';
+
+    IF (
+        PARSED_TABLE_COUNT = 0
+        OR CHUNK_TABLE_COUNT = 0
+    ) THEN
+        RAISE OBJECT_MISSING;
+    END IF;
+
+    RETURN 'AI document parsing and chunking validation passed.';
+
+END;
+$$;
