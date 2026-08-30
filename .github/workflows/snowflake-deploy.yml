@@ -35,7 +35,7 @@ jobs:
 
       - name: Validate Python RAG files
         run: |
-          python -m py_compile python/rag_policy_assistant.py python/run_rag_policy_assistant.py
+          python -m py_compile python/rag_policy_assistant.py python/run_rag_policy_assistant.py tests/cortex_search_regression.py tests/rag_answer_regression.py
           PYTHONPATH=python python -c "import rag_policy_assistant; import run_rag_policy_assistant; print('Python RAG validation passed')"
 
       - name: Install Snowflake CLI and configure OIDC
